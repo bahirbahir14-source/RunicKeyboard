@@ -25,6 +25,7 @@ class RunicImeService : InputMethodService() {
             orientation = LinearLayout.VERTICAL
             setPadding(5, 7, 5, 8)
             setBackgroundColor(Color.rgb(32, 33, 36))
+        }
 val numberRow = LinearLayout(this).apply {
     orientation = LinearLayout.HORIZONTAL
     gravity = Gravity.CENTER
