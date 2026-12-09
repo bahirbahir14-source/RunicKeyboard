@@ -73,7 +73,6 @@ for ((rowIndex, count) in rowCounts.withIndex()) {
         controls.addView(makeKey("SPACE", 11) { commit(" ") }, controlParams(2.8f))
         controls.addView(makeKey("↵", 16) { performEnter() }, controlParams(1.2f))
         outer.addView(controls, LinearLayout.LayoutParams(-1, dp(48)))
-        }
         return outer
     }
 
