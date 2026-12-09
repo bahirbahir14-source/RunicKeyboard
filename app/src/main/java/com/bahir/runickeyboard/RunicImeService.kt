@@ -16,36 +16,54 @@ class RunicImeService : InputMethodService() {
         "ᛇ", "ᛈ", "ᛉ", "ᛊ", "ᛏ", "ᛒ",
         "ᛖ", "ᛗ", "ᛚ", "ᛜ", "ᛟ", "ᛞ"
     )
-    private val keyColor = Color.rgb(57, 49, 40)
-    private val accent = Color.rgb(210, 177, 116)
-    private val textColor = Color.rgb(248, 240, 224)
+    private val keyColor = Color.rgb(60, 64, 67)
+    private val accent = Color.rgb(174, 203, 250)
+    private val textColor = Color.rgb(241, 243, 244)
 
     override fun onCreateInputView(): View {
         val outer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(5, 7, 5, 8)
-            setBackgroundColor(Color.rgb(25, 23, 21))
-        }
-        val header = TextView(this).apply {
-            text = "ᚠ   ELDER FUTHARK   ᚠ"
-            textSize = 14f
-            letterSpacing = 0.12f
-            setTextColor(accent)
-            gravity = Gravity.CENTER
-            setPadding(0, 3, 0, 9)
-        }
-        outer.addView(header, LinearLayout.LayoutParams(-1, dp(30)))
-        for (rowIndex in 0 until 4) {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
+            setBackgroundColor(Color.rgb(32, 33, 36))
+val numberRow = LinearLayout(this).apply {
+    orientation = LinearLayout.HORIZONTAL
+    gravity = Gravity.CENTER
+}
+
+for (digit in listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")) {
+    numberRow.addView(makeKey(digit, 20) {
+        commit(digit)
+    }, keyParams())
+}
+
+outer.addView(numberRow, LinearLayout.LayoutParams(-1, dp(42)))
+val rowCounts = listOf(10, 9, 5)
+var runeIndex = 0
+
+for ((rowIndex, count) in rowCounts.withIndex()) {
+    val row = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER
+    }
+
+    repeat(count) {
+        val rune = runes[runeIndex++]
+
+        val params = if (rowIndex == 2) {
+            LinearLayout.LayoutParams(dp(46), dp(46)).apply {
+                setMargins(dp(2), dp(2), dp(2), dp(3))
             }
-            for (col in 0 until 6) {
-                val rune = runes[rowIndex * 6 + col]
-                row.addView(makeKey(rune, 29) { commit(rune) }, keyParams())
-            }
-            outer.addView(row, LinearLayout.LayoutParams(-1, dp(51)))
+        } else {
+            keyParams()
         }
+
+        row.addView(makeKey(rune, 29) {
+            commit(rune)
+        }, params)
+    }
+
+    outer.addView(row, LinearLayout.LayoutParams(-1, dp(51)))
+}
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -54,6 +72,7 @@ class RunicImeService : InputMethodService() {
         controls.addView(makeKey("SPACE", 11) { commit(" ") }, controlParams(2.8f))
         controls.addView(makeKey("↵", 16) { performEnter() }, controlParams(1.2f))
         outer.addView(controls, LinearLayout.LayoutParams(-1, dp(48)))
+        }
         return outer
     }
 
@@ -66,7 +85,7 @@ class RunicImeService : InputMethodService() {
             background = GradientDrawable().apply {
                 setColor(keyColor)
                 cornerRadius = dp(7).toFloat()
-                setStroke(dp(1), Color.rgb(91, 75, 55))
+                setStroke(dp(1), Color.rgb(80, 82, 85))
             }
             isClickable = true
             isFocusable = true
