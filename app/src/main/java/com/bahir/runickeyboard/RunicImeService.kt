@@ -95,7 +95,7 @@ for ((rowIndex, count) in rowCounts.withIndex()) {
             val volume = prefs.getInt("sound_volume", 60).coerceIn(0, 100)
             if (volume > 0) {
                 val tone = ToneGenerator(AudioManager.STREAM_SYSTEM, volume)
-                tone.startTone(ToneGenerator.TONE_PROP_CLICK, 35)
+                tone.startTone(ToneGenerator.TONE_PROP_BEEP, 35)
                 Handler(Looper.getMainLooper()).postDelayed({
                     tone.release()
                 }, 100)
