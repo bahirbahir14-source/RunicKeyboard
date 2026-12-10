@@ -2,6 +2,14 @@ package com.bahir.runickeyboard
 
 import android.inputmethodservice.InputMethodService
 import android.graphics.Color
+import android.content.Context
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
@@ -63,17 +71,49 @@ for ((rowIndex, count) in rowCounts.withIndex()) {
         }, params)
     }
 
-    outer.addView(row, LinearLayout.LayoutParams(-1, dp(51)))
+    if (rowIndex == 2) {
+            row.addView(makeKey("⌫", 16) {
+                currentInputConnection?.deleteSurroundingText(1, 0)
+            }, keyParams())
+        }
+        outer.addView(row, LinearLayout.LayoutParams(-1, dp(51)))
 }
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        controls.addView(makeKey("⌫", 16) { currentInputConnection?.deleteSurroundingText(1, 0) }, controlParams(1.2f))
         controls.addView(makeKey("SPACE", 11) { commit(" ") }, controlParams(2.8f))
         controls.addView(makeKey("↵", 16) { performEnter() }, controlParams(1.2f))
         outer.addView(controls, LinearLayout.LayoutParams(-1, dp(48)))
         return outer
+    }
+
+    private fun playKeyFeedback() {
+        val prefs = getSharedPreferences("runic_settings", Context.MODE_PRIVATE)
+
+        if (prefs.getBoolean("sound_enabled", true)) {
+            val volume = prefs.getInt("sound_volume", 60).coerceIn(0, 100)
+            if (volume > 0) {
+                val tone = ToneGenerator(AudioManager.STREAM_SYSTEM, volume)
+                tone.startTone(ToneGenerator.TONE_PROP_CLICK, 35)
+                Handler(Looper.getMainLooper()).postDelayed({
+                    tone.release()
+                }, 100)
+            }
+        }
+
+        if (prefs.getBoolean("vibration_enabled", true)) {
+            val strength = prefs.getInt("vibration_strength", 100).coerceIn(0, 255)
+            if (strength > 0) {
+                val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createOneShot(20, strength))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vibrator.vibrate(20)
+                }
+            }
+        }
     }
 
     private fun makeKey(label: String, size: Int, action: () -> Unit): TextView =
@@ -89,7 +129,7 @@ for ((rowIndex, count) in rowCounts.withIndex()) {
             }
             isClickable = true
             isFocusable = true
-            setOnClickListener { action() }
+            setOnClickListener { playKeyFeedback(); action() }
             setPadding(1, 0, 1, 0)
         }
 
